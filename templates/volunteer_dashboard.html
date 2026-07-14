@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar glass-panel text-white">
+            <div class="brand"><i class="fa-solid fa-truck me-2"></i>Volunteer Hub</div>
+            <ul class="sidebar-nav">
+                <li class="active"><a href="{{ url_for('volunteer.dashboard') }}"><i class="fa-solid fa-route"></i>My Deliveries</a></li>
+            </ul>
+            <div class="mt-auto">
+                <div class="p-3 bg-secondary bg-opacity-25 rounded small text-secondary">
+                    Rider Profile: <strong class="text-white">{{ profile.name }}</strong> <br>
+                    Vehicle: <strong class="text-white">{{ profile.vehicle_type }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-content">
+            <div class="mb-4">
+                <h2 class="mb-1">Volunteer Courier Dashboard</h2>
+                <p class="text-secondary mb-0">Select requests, inspect optimized routing maps, and hand over delivery tokens via QR codes.</p>
+            </div>
+
+            <!-- Profile performance stats -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="glass-panel text-white bg-dark d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-warning bg-opacity-20"><i class="fa-solid fa-star text-warning fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ profile.rating }}/5.0</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Volunteer Rating</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-panel text-white bg-dark d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-success bg-opacity-20"><i class="fa-solid fa-circle-check text-success fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ (profile.delivery_success_rate * 100) | round | int }}%</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Delivery Success Rate</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-panel text-white bg-dark d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-primary bg-opacity-20"><i class="fa-solid fa-box text-primary fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ completed_count }}</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Completed Trips</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active assignments -->
+            {% if active_deliveries %}
+            <div class="row g-4 mb-4">
+                {% for d in active_deliveries %}
+                <div class="col-lg-7">
+                    <div class="glass-panel text-white bg-dark">
+                        <h4 class="mb-3 text-warning"><i class="fa-solid fa-map-location-dot me-2"></i>Active Job Details</h4>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <span class="d-block text-secondary small">Food Item</span>
+                                <strong>{{ d.food_name }} ({{ d.category }})</strong>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span class="d-block text-secondary small">Total Weight</span>
+                                <strong class="text-success">{{ d.quantity }} kg</strong>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <span class="d-block text-secondary small">Priority Urgency</span>
+                                <strong>{{ d.priority }} Priority</strong>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span class="d-block text-secondary small">Destination NGO</span>
+                                <strong>{{ d.ngo_name }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="d-block text-secondary small">NGO Address</span>
+                            <strong>{{ d.ngo_address }}</strong>
+                        </div>
+
+                        <div class="mb-4 d-flex justify-content-between align-items-center bg-secondary bg-opacity-25 p-3 rounded">
+                            <div>
+                                <span class="d-block text-secondary small">Mock Handshake QR Code Payload</span>
+                                <code class="text-primary">{{ d.qr_code_data }}</code>
+                            </div>
+                            <i class="fa-solid fa-qrcode fa-3x text-white"></i>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('volunteer.complete_delivery', delivery_id=d.delivery_id) }}">
+                            <button type="submit" class="btn btn-success w-100 py-3"><i class="fa-solid fa-circle-check me-2"></i>Confirm Handover & Complete Delivery</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- A* path visualizer -->
+                <div class="col-lg-5">
+                    <div class="glass-panel text-white bg-dark text-center">
+                        <h4 class="mb-3"><i class="fa-solid fa-compass text-primary me-2"></i>A* Grid Path Routing</h4>
+                        <p class="text-secondary small">Optimized route avoid obstacles (grey blocks) from Donor (blue) to NGO (green) in real-time.</p>
+                        
+                        <div id="route-visualizer-grid" class="route-grid"></div>
+                        
+                        <div class="d-flex justify-content-around text-start mt-3 small text-secondary">
+                            <div><span class="badge bg-primary me-1">&nbsp;</span>Start (Donor)</div>
+                            <div><span class="badge bg-success me-1">&nbsp;</span>Goal (NGO)</div>
+                            <div><span class="badge bg-purple me-1" style="background:#8B5CF6;">&nbsp;</span>Optimal Path</div>
+                            <div><span class="badge bg-secondary me-1" style="background:#475569;">&nbsp;</span>Traffic/Block</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        // Call global renderGridRoute function defined in main.js
+                        renderGridRoute('#route-visualizer-grid', '{{ d.route_details|safe }}');
+                    });
+                </script>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Available pickups -->
+            <div class="glass-panel text-white">
+                <h4 class="mb-3"><i class="fa-solid fa-list-check text-info me-2"></i>Available Donation Shipments</h4>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Category</th>
+                                <th>Weight</th>
+                                <th>Remaining Life</th>
+                                <th>Shelter Destination</th>
+                                <th>Priority</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in available_deliveries %}
+                            <tr>
+                                <td>{{ a.food_name }}</td>
+                                <td>{{ a.category }}</td>
+                                <td>{{ a.quantity }} kg</td>
+                                <td>{{ a.shelf_life_hours }} hours</td>
+                                <td>{{ a.ngo_name }} ({{ a.ngo_address }})</td>
+                                <td>
+                                    {% if a.priority == 'High' %}
+                                        <span class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>High</span>
+                                    {% else %}
+                                        <span class="text-secondary">{{ a.priority }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('volunteer.accept_delivery', delivery_id=a.delivery_id) }}">
+                                        <button type="submit" class="btn btn-primary-gradient btn-sm px-3" {% if active_deliveries %}disabled title="You already have an active delivery!"{% endif %}>
+                                            <i class="fa-solid fa-truck-pickup me-1"></i>Accept Delivery
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-secondary">No unassigned delivery shipments available at this time.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center">
+    <div class="glass-panel text-white bg-dark shadow-lg p-5 border-0 w-100" style="max-width: 580px;">
+        <div class="text-center mb-4">
+            <i class="fa-solid fa-user-plus text-primary fa-3x mb-3"></i>
+            <h3>Create Account</h3>
+            <p class="text-secondary small">Join our network to minimize food waste together</p>
+        </div>
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <!-- Core Fields -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="username" class="form-label text-secondary">Username</label>
+                    <input type="text" class="form-control bg-secondary text-white border-0" id="username" name="username" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="email" class="form-label text-secondary">Email Address</label>
+                    <input type="email" class="form-control bg-secondary text-white border-0" id="email" name="email" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label text-secondary">Password</label>
+                    <input type="password" class="form-control bg-secondary text-white border-0" id="password" name="password" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="role" class="form-label text-secondary">I want to register as a...</label>
+                    <select class="form-select bg-secondary text-white border-0" id="role" name="role" required>
+                        <option value="donor">Donor (Restaurant/Hotel/Event/Individual)</option>
+                        <option value="ngo">NGO / Food Shelter / Orphanage</option>
+                        <option value="volunteer">Volunteer Rider / Courier</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Profile Info Shared Fields -->
+            <div class="mb-3">
+                <label for="name" class="form-label text-secondary">Full Name / Organization Name</label>
+                <input type="text" class="form-control bg-secondary text-white border-0" id="name" name="name" required placeholder="e.g. Hotel Palace or John Doe">
+            </div>
+
+            <div class="mb-3">
+                <label for="contact" class="form-label text-secondary">Contact / Phone Number</label>
+                <input type="text" class="form-control bg-secondary text-white border-0" id="contact" name="contact" required placeholder="+1-555-0199">
+            </div>
+
+            <!-- NGO Specific Fields -->
+            <div id="ngo-fields" style="display: none;">
+                <div class="mb-3">
+                    <label for="address" class="form-label text-secondary">Physical Address</label>
+                    <input type="text" class="form-control bg-secondary text-white border-0" id="address" name="address" placeholder="123 Care Street, Cityville">
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label for="capacity" class="form-label text-secondary">Storage Capacity (kg)</label>
+                        <input type="number" step="0.1" class="form-control bg-secondary text-white border-0" id="capacity" name="capacity" value="100">
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label for="requests" class="form-label text-secondary">Requested Food Types</label>
+                        <input type="text" class="form-control bg-secondary text-white border-0" id="requests" name="requests" placeholder="e.g. Rice, Milk, Bread">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Volunteer Specific Fields -->
+            <div id="volunteer-fields" style="display: none;">
+                <div class="mb-3">
+                    <label for="vehicle_type" class="form-label text-secondary">Vehicle Type</label>
+                    <select class="form-select bg-secondary text-white border-0" id="vehicle_type" name="vehicle_type">
+                        <option value="Motorcycle">Motorcycle</option>
+                        <option value="Car">Car</option>
+                        <option value="Electric Scooter">Electric Scooter</option>
+                        <option value="Bicycle">Bicycle</option>
+                        <option value="Walking">Walking</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Geolocation inputs (Hidden or Autodetected) -->
+            <div class="row">
+                <div class="col-6 mb-4">
+                    <label for="latitude" class="form-label text-secondary">Latitude</label>
+                    <input type="number" step="0.0001" class="form-control bg-secondary text-white border-0" id="latitude" name="latitude" value="40.7128">
+                </div>
+                <div class="col-6 mb-4">
+                    <label for="longitude" class="form-label text-secondary">Longitude</label>
+                    <input type="number" step="0.0001" class="form-control bg-secondary text-white border-0" id="longitude" name="longitude" value="-74.0060">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-gradient w-100 py-3 mb-3">Register Account</button>
+        </form>
+        <div class="text-center">
+            <p class="text-secondary small mb-0">Already have an account? <a href="{{ url_for('auth.login') }}" class="text-primary text-decoration-none">Sign In</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const roleSelect = document.getElementById('role');
+    const ngoFields = document.getElementById('ngo-fields');
+    const volunteerFields = document.getElementById('volunteer-fields');
+    
+    const handleRoleToggle = () => {
+        const role = roleSelect.value;
+        if (role === 'ngo') {
+            ngoFields.style.display = 'block';
+            volunteerFields.style.display = 'none';
+            document.getElementById('address').setAttribute('required', 'true');
+        } else if (role === 'volunteer') {
+            ngoFields.style.display = 'none';
+            volunteerFields.style.display = 'block';
+            document.getElementById('address').removeAttribute('required');
+        } else {
+            ngoFields.style.display = 'none';
+            volunteerFields.style.display = 'none';
+            document.getElementById('address').removeAttribute('required');
+        }
+    };
+    
+    roleSelect.addEventListener('change', handleRoleToggle);
+    handleRoleToggle(); // init
+    
+    // Automatically mock browser coordinates slightly if location service is available
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+            document.getElementById('latitude').value = pos.coords.latitude.toFixed(4);
+            document.getElementById('longitude').value = pos.coords.longitude.toFixed(4);
+        });
+    }
+});
+</script>
+{% endblock %}

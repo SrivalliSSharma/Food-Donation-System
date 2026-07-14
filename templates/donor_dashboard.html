@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar glass-panel text-white">
+            <div class="brand"><i class="fa-solid fa-hotel me-2"></i>Donor Center</div>
+            <ul class="sidebar-nav">
+                <li class="active"><a href="{{ url_for('donor.dashboard') }}"><i class="fa-solid fa-chart-pie"></i>Dashboard</a></li>
+                <li><a href="{{ url_for('donor.add_donation') }}"><i class="fa-solid fa-plus"></i>Add Donation</a></li>
+                <li><a href="{{ url_for('donor.history') }}"><i class="fa-solid fa-clock-rotate-left"></i>Donation History</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">Donor Dashboard</h2>
+                    <p class="text-secondary mb-0">Welcome back, <strong>{{ current_user.username }}</strong>. Review your organization's ecological and social impact.</p>
+                </div>
+                <a href="{{ url_for('donor.add_donation') }}" class="btn btn-primary-gradient px-4"><i class="fa-solid fa-plus me-2"></i>New Donation</a>
+            </div>
+
+            <!-- KPI Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-primary bg-opacity-20"><i class="fa-solid fa-hand-holding-dollar text-primary fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ total_donations }}</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Total Donations</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-success bg-opacity-20"><i class="fa-solid fa-boxes-packing text-success fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ food_saved_kg | round(1) }} kg</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Food Saved</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-warning bg-opacity-20"><i class="fa-solid fa-bowl-food text-warning fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ meals_served }}</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Meals Provided</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-info bg-opacity-20"><i class="fa-solid fa-cloud-arrow-down text-info fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-success">{{ carbon_reduced_co2 | round(1) }} kg</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">CO2 Prevented</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Submissions List -->
+            <div class="glass-panel text-white">
+                <h4 class="mb-3">Recent Submissions</h4>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Category</th>
+                                <th>Qty (kg)</th>
+                                <th>Freshness Score</th>
+                                <th>Shelf Life</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in donations[:5] %}
+                            <tr>
+                                <td>{{ d.food_name }}</td>
+                                <td>{{ d.category }}</td>
+                                <td>{{ d.quantity }}</td>
+                                <td>
+                                    {% if d.freshness_prediction == 'Fresh' %}
+                                        <span class="badge bg-success text-white">Fresh ({{ (d.freshness_confidence*100)|round|int }}%)</span>
+                                    {% elif d.freshness_prediction == 'Slightly Stale' %}
+                                        <span class="badge bg-warning text-dark">Stale ({{ (d.freshness_confidence*100)|round|int }}%)</span>
+                                    {% else %}
+                                        <span class="badge bg-danger text-white">Unsafe</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ d.shelf_life_hours }} hours</td>
+                                <td>
+                                    {% if d.priority == 'High' %}
+                                        <span class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>High</span>
+                                    {% elif d.priority == 'Medium' %}
+                                        <span class="text-warning fw-bold">Medium</span>
+                                    {% else %}
+                                        <span class="text-success">Low</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if d.status == 'Pending' %}
+                                        <span class="badge bg-secondary">Pending Match</span>
+                                    {% elif d.status == 'Accepted' %}
+                                        <span class="badge bg-info text-dark">NGO Confirmed</span>
+                                    {% elif d.status == 'In Transit' %}
+                                        <span class="badge bg-warning text-dark">In Transit</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Delivered</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-secondary">No donations created yet. Click "New Donation" above to start!</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

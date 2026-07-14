@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Smart Food Donation Management System - Reducing hunger and food waste using CNN and Machine Learning.">
+    <title>AI Smart Food Donation Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- App Custom Glassmorphic Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+                <i class="fa-solid fa-shrimp text-primary"></i>
+                <span class="fw-bold tracking-tight">AI Smart Food Donation</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <button id="theme-toggle" class="btn btn-outline-light btn-sm px-3">🌙 Dark Mode</button>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-secondary btn-sm text-white px-3" href="
+                                {%- if current_user.role == 'donor' -%}{{ url_for('donor.dashboard') }}
+                                {%- elif current_user.role == 'ngo' -%}{{ url_for('ngo.dashboard') }}
+                                {%- elif current_user.role == 'volunteer' -%}{{ url_for('volunteer.dashboard') }}
+                                {%- elif current_user.role == 'admin' -%}{{ url_for('admin.dashboard') }}{%- endif -%}
+                            ">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-danger btn-sm text-white px-3" href="{{ url_for('auth.logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary-gradient" href="{{ url_for('auth.register') }}">Get Started</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Session Alert Banner -->
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show glass-panel text-white bg-{{ category }} border-0 shadow" role="alert">
+                        <strong><i class="fa-solid fa-circle-info"></i> Notice:</strong> {{ message }}
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Page Content Slot -->
+    <main class="py-2">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 mt-5 border-top border-secondary text-secondary">
+        <div class="container">
+            <p class="mb-0 small">Developed by <strong>Srivalli S Sharma</strong> &copy; 2026 Smart Food Donation System</p>
+        </div>
+    </footer>
+
+    <!-- Floating Chatbot Widget -->
+    <div id="chatbot-bubble" class="chatbot-bubble" title="AI FAQ Assistant">
+        <i class="fa-solid fa-robot"></i>
+    </div>
+    
+    <div id="chatbot-window" class="chatbot-window glass-panel text-white bg-dark">
+        <div class="d-flex justify-content-between align-items-center pb-2 border-bottom border-secondary mb-2">
+            <h5 class="m-0"><i class="fa-solid fa-headset text-primary me-2"></i>AI Support Bot</h5>
+            <button id="chatbot-close" class="btn-close btn-close-white btn-sm" aria-label="Close"></button>
+        </div>
+        <div id="chatbot-messages" class="flex-grow-1 overflow-auto mb-2 p-2" style="height: 320px;">
+            <div class="p-2 rounded mb-2 bg-light text-dark text-start" style="max-width: 80%;">
+                Hi! Ask me anything about donations, routes, or our CNN freshness models.
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <input type="text" id="chatbot-input" class="form-control bg-secondary text-white border-0" placeholder="Type a message...">
+            <button id="chatbot-send" class="btn btn-primary-gradient"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- App Custom main scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</body>
+</html>

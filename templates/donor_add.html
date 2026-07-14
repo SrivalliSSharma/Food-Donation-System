@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar glass-panel text-white">
+            <div class="brand"><i class="fa-solid fa-hotel me-2"></i>Donor Center</div>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('donor.dashboard') }}"><i class="fa-solid fa-chart-pie"></i>Dashboard</a></li>
+                <li class="active"><a href="{{ url_for('donor.add_donation') }}"><i class="fa-solid fa-plus"></i>Add Donation</a></li>
+                <li><a href="{{ url_for('donor.history') }}"><i class="fa-solid fa-clock-rotate-left"></i>Donation History</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-content">
+            <div class="mb-4">
+                <h2 class="mb-1">New Food Donation</h2>
+                <p class="text-secondary mb-0">Fill in the details below. Our AI engine will predict food freshness, safe shelf-life, and recommend nearby NGOs.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="glass-panel text-white bg-dark">
+                        <form method="POST" action="{{ url_for('donor.add_donation') }}" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="food_name" class="form-label text-secondary">Food Item / Name</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-0" id="food_name" name="food_name" required placeholder="e.g. Cooked Rice and Veg Curry">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="category" class="form-label text-secondary">Food Category</label>
+                                    <select class="form-select bg-secondary text-white border-0" id="category" name="category" required>
+                                        <option value="Cooked Meals">Cooked Meals</option>
+                                        <option value="Vegetables">Vegetables</option>
+                                        <option value="Fruits">Fruits</option>
+                                        <option value="Bakery">Bakery</option>
+                                        <option value="Dairy">Dairy</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="quantity" class="form-label text-secondary">Quantity (kg)</label>
+                                    <input type="number" step="0.1" min="0.1" class="form-control bg-secondary text-white border-0" id="quantity" name="quantity" required placeholder="e.g. 15.0">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="prep_time" class="form-label text-secondary">Preparation / Packing Date & Time</label>
+                                    <input type="datetime-local" class="form-control bg-secondary text-white border-0" id="prep_time" name="prep_time" required>
+                                </div>
+                            </div>
+
+                            <!-- Sliders for ML predictions -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="temperature" class="form-label text-secondary">Storage Temperature: <span id="temp_value" class="text-primary fw-bold">20</span> °C</label>
+                                    <input type="range" class="form-range" min="0" max="45" value="20" id="temperature" name="temperature">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="humidity" class="form-label text-secondary">Storage Humidity: <span id="hum_value" class="text-primary fw-bold">50</span> %</label>
+                                    <input type="range" class="form-range" min="10" max="95" value="50" id="humidity" name="humidity">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="storage_method" class="form-label text-secondary">Storage Method</label>
+                                    <select class="form-select bg-secondary text-white border-0" id="storage_method" name="storage_method" required>
+                                        <option value="Room Temp">Room Temp</option>
+                                        <option value="Refrigerated">Refrigerated</option>
+                                        <option value="Sealed Container">Sealed Container</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="food_image" class="form-label text-secondary">Upload Food Photo (for AI Quality Check)</label>
+                                    <input type="file" class="form-control bg-secondary text-white border-0" id="food_image" name="food_image" accept="image/*">
+                                </div>
+                            </div>
+
+                            <!-- Coords values prefilled via geolocation -->
+                            <input type="hidden" id="latitude" name="latitude" value="40.7128">
+                            <input type="hidden" id="longitude" name="longitude" value="-74.0060">
+
+                            <button type="submit" class="btn btn-primary-gradient w-100 py-3 mt-3"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Analyze & Submit Donation</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Live ML Sandbox Feedback Widget -->
+                <div class="col-lg-4">
+                    <div class="glass-panel text-white bg-dark text-center py-5 d-flex flex-column justify-content-center h-100">
+                        <i class="fa-solid fa-wand-magic-sparkles fa-3x mb-3 text-warning"></i>
+                        <h4>AI Shelf-Life Estimator</h4>
+                        <p class="text-secondary small px-3">We predict the remaining safe lifetime based on inputs. Slide temperature or humidity to observe impact.</p>
+                        
+                        <div class="my-4">
+                            <span class="d-block text-secondary text-uppercase small tracking-wider">Estimated Shelf Life</span>
+                            <h2 id="shelf_life_predict_output" class="display-4 fw-bold text-success">-- Hours</h2>
+                        </div>
+                        
+                        <div class="alert alert-secondary mx-3 bg-secondary bg-opacity-20 border-0 text-start text-secondary small">
+                            <i class="fa-solid fa-circle-info me-2 text-white"></i>Note: If food freshness is predicted as "Unsafe" or remaining shelf-life is less than 0 hours, the system will reject the donation automatically to protect health standards.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Prefill prep time with current timestamp
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('prep_time').value = now.toISOString().slice(0, 16);
+    
+    // Fill coordinates
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+            document.getElementById('latitude').value = pos.coords.latitude.toFixed(4);
+            document.getElementById('longitude').value = pos.coords.longitude.toFixed(4);
+        });
+    }
+});
+</script>
+{% endblock %}

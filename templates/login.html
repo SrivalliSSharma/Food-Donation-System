@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="glass-panel text-white bg-dark shadow-lg p-5 border-0 w-100" style="max-width: 440px;">
+        <div class="text-center mb-4">
+            <i class="fa-solid fa-lock text-primary fa-3x mb-3"></i>
+            <h3>Welcome Back</h3>
+            <p class="text-secondary small">Enter your credentials to access your dashboard</p>
+        </div>
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="mb-3">
+                <label for="username" class="form-label text-secondary">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-secondary border-0 text-white"><i class="fa-solid fa-user"></i></span>
+                    <input type="text" class="form-control bg-secondary text-white border-0" id="username" name="username" required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label text-secondary">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-secondary border-0 text-white"><i class="fa-solid fa-key"></i></span>
+                    <input type="password" class="form-control bg-secondary text-white border-0" id="password" name="password" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary-gradient w-100 py-3 mb-3">Log In</button>
+        </form>
+        <div class="text-center mt-3">
+            <p class="text-secondary small mb-0">Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-primary text-decoration-none">Sign Up</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

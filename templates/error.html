@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="glass-panel text-white bg-dark text-center shadow-lg p-5 border-0 w-100" style="max-width: 500px;">
+        <i class="fa-solid fa-triangle-exclamation text-danger fa-4x mb-4"></i>
+        <h2 class="mb-3">{{ error_title }}</h2>
+        <p class="text-secondary mb-4">{{ error_msg }}</p>
+        
+        <a href="{{ url_for('index') }}" class="btn btn-primary-gradient px-4 py-3"><i class="fa-solid fa-house me-2"></i>Return to Home</a>
+    </div>
+</div>
+{% endblock %}

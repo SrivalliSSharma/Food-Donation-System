@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Block -->
+    <div class="row align-items-center mb-5 fade-in-el">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <h1 class="display-3 fw-extrabold mb-3" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                End Food Waste. <br>Feed Families.
+            </h1>
+            <p class="lead text-secondary mb-4">
+                Connect restaurants, hotels, and event organizers with shelters and volunteers instantly. Our suite of 8 AI and ML models verifies freshness, predicts remaining shelf-life, and optimizes delivery routes.
+            </p>
+            <div class="d-flex gap-3">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-lg btn-primary-gradient px-4 py-3 shadow">Get Started Now</a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-lg btn-outline-light px-4 py-3">Member Sign In</a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-panel p-5 text-center bg-dark text-white border-primary shadow-lg position-relative overflow-hidden">
+                <div class="position-absolute top-0 start-0 w-100 h-100 bg-primary opacity-10" style="filter: blur(100px);"></div>
+                <i class="fa-solid fa-brain fa-5x mb-4 text-purple" style="color: #8B5CF6;"></i>
+                <h3 class="mb-3">AI Decision Matrix</h3>
+                <p class="text-secondary mb-4">
+                    Our platform automatically matches donations, detects suspicious listings, estimates expiration times, and maps shortest routes using A* grid mapping.
+                </p>
+                <div class="row text-center mt-3">
+                    <div class="col-4 border-end border-secondary">
+                        <h4 class="fw-bold text-primary">{{ food_saved | round(1) }}kg</h4>
+                        <small class="text-secondary text-uppercase" style="font-size: 10px;">Saved Food</small>
+                    </div>
+                    <div class="col-4 border-end border-secondary">
+                        <h4 class="fw-bold text-success">{{ carbon_reduced | round(1) }}kg</h4>
+                        <small class="text-secondary text-uppercase" style="font-size: 10px;">CO2 Saved</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="fw-bold text-warning">{{ active_ngos }}</h4>
+                        <small class="text-secondary text-uppercase" style="font-size: 10px;">NGO Shelters</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="row g-4">
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-panel text-white h-100 d-flex flex-column gap-2">
+                <i class="fa-solid fa-leaf text-success fa-2x mb-2"></i>
+                <h5>1. CNN Freshness Detection</h5>
+                <p class="text-secondary small">Keras CNN categorizes uploaded food images into Fresh, Slightly Stale, or Unsafe to prevent safety hazards.</p>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-panel text-white h-100 d-flex flex-column gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-warning fa-2x mb-2"></i>
+                <h5>2. Shelf-Life Estimation</h5>
+                <p class="text-secondary small">Random Forest regressor calculates remaining safe hours before spoilage using temperature and preparation logs.</p>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-panel text-white h-100 d-flex flex-column gap-2">
+                <i class="fa-solid fa-truck-ramp-box text-primary fa-2x mb-2"></i>
+                <h5>3. Donation Priority Model</h5>
+                <p class="text-secondary small">Classifies urgency level (High, Medium, Low) to guarantee quick collection of high-quantity or fast-expiring foods.</p>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-panel text-white h-100 d-flex flex-column gap-2">
+                <i class="fa-solid fa-handshake-angle text-info fa-2x mb-2"></i>
+                <h5>4. KNN NGO Matching</h5>
+                <p class="text-secondary small">K-Nearest Neighbors algorithm pairs donations with nearby NGO shelters having matching category requests and capacity.</p>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-panel text-white h-100 d-flex flex-column gap-2">
+                <i class="fa-solid fa-chart-line text-purple fa-2x mb-2" style="color: #8B5CF6;"></i>
+                <h5>5. Demand Forecasting</h5>
+                <p class="text-secondary small">Predicts upcoming food bank requests using historical trends, weekend indicators, and local community events.</p>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-panel text-white h-100 d-flex flex-column gap-2">
+                <i class="fa-solid fa-route text-danger fa-2x mb-2"></i>
+                <h5>6. A* Route Optimizer</h5>
+                <p class="text-secondary small">Computes the shortest physical path avoiding obstacles and traffic bottlenecks to get food delivered faster.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar glass-panel text-white">
+            <div class="brand"><i class="fa-solid fa-user-shield me-2"></i>Admin Center</div>
+            <ul class="sidebar-nav">
+                <li class="active"><a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-sliders"></i>Control Board</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-content">
+            <div class="mb-4">
+                <h2 class="mb-1">Administrative Dashboard</h2>
+                <p class="text-secondary mb-0">System health monitoring, fraud analysis, and analytics generation.</p>
+            </div>
+
+            <!-- KPI Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-primary bg-opacity-20"><i class="fa-solid fa-boxes-stacked text-primary fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ totals.total_donations }}</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Total Donations</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-success bg-opacity-20"><i class="fa-solid fa-house-circle-check text-success fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ totals.total_ngos }}</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Active NGOs</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-warning bg-opacity-20"><i class="fa-solid fa-motorcycle text-warning fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ totals.total_volunteers }}</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">Volunteers</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel text-white d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-info bg-opacity-20"><i class="fa-solid fa-clover text-info fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-success">{{ carbon_reduced }} kg</h4>
+                            <small class="text-secondary text-uppercase" style="font-size: 10px;">CO2 Saved</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts and Reports Row -->
+            <div class="row g-4 mb-4">
+                <!-- Doughnut Chart -->
+                <div class="col-md-4">
+                    <div class="glass-panel text-white bg-dark">
+                        <h5 class="mb-3">Donations Category Share</h5>
+                        <div style="max-height: 250px; position: relative;">
+                            <canvas id="categoryDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bar Chart Forecasting -->
+                <div class="col-md-4">
+                    <div class="glass-panel text-white bg-dark">
+                        <h5 class="mb-3">Demand Forecast Analytics</h5>
+                        <div style="max-height: 250px; position: relative;">
+                            <canvas id="demandForecastChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- Reports Downloader -->
+                <div class="col-md-4">
+                    <div class="glass-panel text-white bg-dark h-100 d-flex flex-column justify-content-center">
+                        <h5 class="mb-3"><i class="fa-solid fa-file-pdf text-danger me-2"></i>Generate System PDF Reports</h5>
+                        <form method="POST" action="{{ url_for('admin.generate_report') }}">
+                            <div class="mb-3">
+                                <label for="report_type" class="form-label text-secondary">Choose Report Data Layer</label>
+                                <select class="form-select bg-secondary text-white border-0" id="report_type" name="report_type" required>
+                                    <option value="Donations">Donation Listings Logs</option>
+                                    <option value="NGOs">NGO Registration Profiles</option>
+                                    <option value="Volunteers">Volunteer Roster & Quality Status</option>
+                                    <option value="Predictions">AI Freshness & Fraud Prediction audit</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary-gradient w-100 py-3"><i class="fa-solid fa-download me-2"></i>Download PDF Report</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fraud Alert and Leaderboard -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="glass-panel text-white bg-dark border-danger">
+                        <h5 class="text-danger mb-3"><i class="fa-solid fa-shield-halved me-2"></i>AI Fraud Warnings Monitor (Isolation Forest)</h5>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover table-striped mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Donor</th>
+                                        <th>Food Item</th>
+                                        <th>Quantity</th>
+                                        <th>FlagReason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for f in fraud_donations %}
+                                    <tr class="table-danger text-dark">
+                                        <td><strong>{{ f.donor_name }}</strong></td>
+                                        <td>{{ f.food_name }}</td>
+                                        <td>{{ f.quantity }} kg</td>
+                                        <td><span class="badge bg-danger">Anomalous quantity/rate</span></td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-secondary">No suspicious activity flagged by Isolation Forest.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="glass-panel text-white bg-dark">
+                        <h5 class="mb-3"><i class="fa-solid fa-trophy text-warning me-2"></i>Top Donors Leaderboard</h5>
+                        <ul class="list-group list-group-flush bg-transparent">
+                            {% for leader in leaderboard %}
+                            <li class="list-group-item bg-transparent text-white d-flex justify-content-between align-items-center border-secondary">
+                                <div>
+                                    <span class="badge bg-primary rounded-circle me-2">{{ loop.index }}</span>
+                                    <strong>{{ leader.username }}</strong>
+                                </div>
+                                <span class="badge bg-success py-2 px-3">{{ leader.total_kg | round(1) }} kg saved</span>
+                            </li>
+                            {% else %}
+                            <li class="list-group-item bg-transparent text-secondary border-0 text-center">No delivery completions yet to compute points.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent system logs / audits -->
+            <div class="glass-panel text-white">
+                <h5 class="mb-3"><i class="fa-solid fa-list text-info me-2"></i>Global Donations Logs</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date Submitted</th>
+                                <th>Donor</th>
+                                <th>Food Item</th>
+                                <th>Weight</th>
+                                <th>Freshness Result</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in recent_donations %}
+                            <tr>
+                                <td>{{ d.created_at }}</td>
+                                <td>{{ d.donor_name }}</td>
+                                <td>{{ d.food_name }}</td>
+                                <td>{{ d.quantity }} kg</td>
+                                <td>{{ d.freshness_prediction }}</td>
+                                <td>
+                                    {% if d.status == 'Pending' %}<span class="badge bg-secondary">Pending</span>
+                                    {% elif d.status == 'Accepted' %}<span class="badge bg-info text-dark">NGO Matched</span>
+                                    {% elif d.status == 'In Transit' %}<span class="badge bg-warning text-dark">In Transit</span>
+                                    {% else %}<span class="badge bg-success">Delivered</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-secondary">No donations created in system yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

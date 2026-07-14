@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar glass-panel text-white">
+            <div class="brand"><i class="fa-solid fa-hotel me-2"></i>Donor Center</div>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('donor.dashboard') }}"><i class="fa-solid fa-chart-pie"></i>Dashboard</a></li>
+                <li><a href="{{ url_for('donor.add_donation') }}"><i class="fa-solid fa-plus"></i>Add Donation</a></li>
+                <li class="active"><a href="{{ url_for('donor.history') }}"><i class="fa-solid fa-clock-rotate-left"></i>Donation History</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-content">
+            <div class="mb-4">
+                <h2 class="mb-1">Donation History Log</h2>
+                <p class="text-secondary mb-0">Browse through all your historical contributions and matched distributions.</p>
+            </div>
+
+            <div class="glass-panel text-white">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Food Item</th>
+                                <th>Category</th>
+                                <th>Qty (kg)</th>
+                                <th>Shelf Life</th>
+                                <th>Assigned NGO</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in donations %}
+                            <tr>
+                                <td>{{ d.created_at }}</td>
+                                <td>{{ d.food_name }}</td>
+                                <td>{{ d.category }}</td>
+                                <td>{{ d.quantity }}</td>
+                                <td>{{ d.shelf_life_hours }} hours</td>
+                                <td>{{ d.ngo_name or 'Auto-matching pending' }}</td>
+                                <td>
+                                    {% if d.status == 'Pending' %}
+                                        <span class="badge bg-secondary">Pending</span>
+                                    {% elif d.status == 'Accepted' %}
+                                        <span class="badge bg-info text-dark">Accepted</span>
+                                    {% elif d.status == 'In Transit' %}
+                                        <span class="badge bg-warning text-dark">In Transit</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Delivered</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-secondary">No donations logged yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
